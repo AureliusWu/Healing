@@ -115,6 +115,8 @@ export function App() {
   }, [toast]);
   useEffect(() => {
     try { localStorage.setItem(`${KEY}:settings`, JSON.stringify(settings)); } catch { /* Settings can remain in memory. */ }
+  }, [settings]);
+  useEffect(() => {
     music.setPaused(!!confirm || uiHidden || pageHidden || (!!panel && !(panel === 'memories' && !!audition)));
     music.configure({ ...settings, volume: settings.volume * (voiceState.status === 'playing' ? .32 : 1), music: panel === 'memories' && !!audition ? true : settings.music });
     music.setScene(panel === 'memories' && audition ? audition : screen === 'game' ? musicFor(scene.id) : 'rain', screen === 'game' && panel !== 'memories' && !!scene.rain);
