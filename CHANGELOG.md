@@ -2,7 +2,7 @@
 
 《湿性愈合》的版本更新日志统一保存在 [`docs/releases/`](docs/releases/README.md)。
 
-- 当前已发布：[`v1.4.0`](docs/releases/v1.4.0.md)，Windows、PWA 与公开下载回读已通过。
+- 最新发布和对应平台验证以[完整版本索引](docs/releases/README.md)及 [GitHub Releases](https://github.com/AureliusWu/Healing/releases) 为准。根目录不重复维护一个容易过时的版本号。
 - 完整版本索引：[`docs/releases/README.md`](docs/releases/README.md)
 - 历史基线 `v0.1.0` 也已补录，并明确标注为当时未建立正式 tag / Release 的版本。
 
