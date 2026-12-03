@@ -1,6 +1,6 @@
 # 《湿性愈合》制作约定
 
-本仓库是青春期校园视觉小说，第一章《生长痛》。同一份 React 游戏发布为离线 PWA 与 Windows Electron 客户端。用户要求横屏优先、二维国 G 美术、界面尽量不遮挡关键画面，并在每次制作中固化可复用内容。
+本仓库是已完成三章（《生长痛》《显影》《雨停以后》）的青春期校园视觉小说。同一份 React 游戏发布为离线 PWA 与 Windows Electron 客户端。用户要求横屏优先、二维国 G 美术、界面尽量不遮挡关键画面，并在每次制作中固化可复用内容。
 
 开始修改前阅读 [制作规范](docs/PRODUCTION.md)、[全屏浮层阅读规范](docs/production/FULLSCREEN-READING.md) 与 [迭代记录](docs/production/ITERATIONS.md)。剧情工作另读 `docs/STORY.md`；发布工作另读 `docs/ARCHITECTURE.md`、`docs/VALIDATION.md` 和版本说明。阅读布局以 `docs/production/FULLSCREEN-READING.md` 的当前规则为准，它覆盖 `docs/PRODUCTION.md` 中早期“场景与阅读区完全分行”的旧描述。
 
