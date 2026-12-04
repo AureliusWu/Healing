@@ -22,14 +22,23 @@
 
 ## 开发与验证
 
+使用 Node.js 24。首次开发用 `npm ci` 按锁文件安装，再运行开发服务器。
+
 ```bash
 npm ci
 npm run dev
-npm run build
-npm run preview
 ```
 
-Windows：
+构建 Web 版并运行单元、浏览器测试。
+
+```bash
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Windows 客户端使用下列命令运行和打包。双端 CI 入口见 [Build game](.github/workflows/build.yml)。
 
 ```bash
 npm run desktop
@@ -44,7 +53,7 @@ npm run desktop:win
 - 制作与布局：`docs/PRODUCTION.md`、`docs/production/FULLSCREEN-READING.md`。
 - 架构与验证：`docs/ARCHITECTURE.md`、`docs/VALIDATION.md`。
 - 跨仓制作：`docs/production/VN-WORKFLOW-R1.md`、`docs/production/SHARED-VN.md`。
-- 当前发行与真实证据：GitHub Release 与 `docs/production/`。
+- 发行记录和验证证据见 [CHANGELOG.md](CHANGELOG.md) 与 `docs/production/`。
 
 保持剧情 ID、存档兼容、素材来源与双端行为；未实际执行的真人阅读、实体设备或听感审阅不能写成已通过。历史发布、截图矩阵、工作流 run 和逐轮验收不要重新堆进 README。
 
