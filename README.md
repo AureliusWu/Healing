@@ -38,6 +38,13 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+本地复现 CI 的完整媒体检查时，使用 Python 3.12 安装 [锁定的依赖](requirements-ci.txt) 后运行验证器。
+
+```bash
+python -m pip install -r requirements-ci.txt
+python -X utf8 tools/production/validate_runtime.py --require-complete --report reports/full-media.json
+```
+
 Windows 客户端使用下列命令运行和打包。双端 CI 入口见 [Build game](.github/workflows/build.yml)。
 
 ```bash
