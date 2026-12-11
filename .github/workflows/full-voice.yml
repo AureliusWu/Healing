@@ -16,11 +16,11 @@ jobs:
     outputs:
       shards: ${{ steps.matrix.outputs.shards }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Validate authoring contracts
@@ -52,7 +52,7 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'],'a') as output:
               output.write('shards='+json.dumps({'shard':list(range(count)),'shardCount':[count]})+'\n')
           PYCODE
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: .runtime/full-voice-models
           key: full-voice-qwen-0c0e3051-asr-536b066-v1
@@ -84,8 +84,8 @@ jobs:
       DO_NOT_TRACK: '1'
       ORT_DISABLE_TELEMETRY: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install author-only speech tools
@@ -94,7 +94,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg sox libseccomp2
           python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install qwen-tts==0.1.1 faster-whisper==1.2.1 opencc-python-reimplemented==0.1.7 soundfile
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         with:
           path: .runtime/full-voice-models
           key: full-voice-qwen-0c0e3051-asr-536b066-v1
@@ -103,7 +103,7 @@ jobs:
         run: python tools/production/render_full_voice.py render --plan docs/production/full-media/dialogue-plan.json --model-dir .runtime/full-voice-models/tts --asr-dir .runtime/full-voice-models/asr --output reports/full-voice/part-${{ matrix.shard }} --shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shardCount }} --threads 4 --attempt-offset $(((${{ github.run_attempt }}-1)*3))
       - name: Preserve every generated take and exact source binding
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: full-voice-part-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt }}
           path: reports/full-voice/part-${{ matrix.shard }}/
@@ -115,18 +115,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: full-voice-part-*-${{ github.sha }}-${{ github.run_attempt }}
           path: reports/full-voice-parts
       - name: Refuse incomplete, stale, duplicate or modified dialogue recordings
         run: python tools/production/render_full_voice.py merge --plan docs/production/full-media/dialogue-plan.json --parts reports/full-voice-parts --output reports/full-voice-complete
       - name: Save the exact complete production bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: full-voice-complete-${{ github.sha }}-${{ github.run_attempt }}
           path: reports/full-voice-complete/

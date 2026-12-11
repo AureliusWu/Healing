@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Verify the published runtime and existing assets
@@ -116,7 +116,7 @@ jobs:
           (root / 'finalization.json').write_text(json.dumps(evidence, indent=2) + '\n')
           print('PUBLICATION_FINALIZED', json.dumps(evidence))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Healing-Publication-Finalization
