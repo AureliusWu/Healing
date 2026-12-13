@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: 62f84f73856504f7432e35d970cd35cd8bc5cc21
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -63,7 +63,7 @@ jobs:
           result={'schema':1,'status':'passed','runtimeCommit':'62f84f73856504f7432e35d970cd35cd8bc5cc21','packageSha256':'95d1940a7e4bacdd40934a241093ba0efe348c742e658f824204c84b4a37e5d7','originalScriptSha256':hashlib.sha256(Path('scripts/live-smoke.mjs').read_bytes()).hexdigest(),'results':rows,'readOnly':True,'publishedAssetsModified':False}
           Path('test-results/live/result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Healing-v140-public-${{ github.run_id }}-${{ github.run_attempt }}

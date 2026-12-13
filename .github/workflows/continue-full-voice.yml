@@ -18,8 +18,8 @@ jobs:
       shards: ${{ steps.matrix.outputs.shards }}
       attemptOffset: ${{ steps.matrix.outputs.attemptOffset }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install exact-pronunciation review dependencies
@@ -64,8 +64,8 @@ jobs:
       DO_NOT_TRACK: '1'
       ORT_DISABLE_TELEMETRY: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install exact-pronunciation review dependencies
@@ -78,14 +78,14 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg sox libseccomp2
           python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install qwen-tts==0.1.1 faster-whisper==1.2.1 opencc-python-reimplemented==0.1.7 soundfile
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         with:
           path: .runtime/full-voice-models
           key: full-voice-qwen-0c0e3051-asr-536b066-v1
           fail-on-cache-miss: true
       - name: Retry remaining requests with new seeds and unchanged ASR gates
         run: python tools/production/render_full_voice.py render --plan docs/production/full-media/dialogue-plan.json --model-dir .runtime/full-voice-models/tts --asr-dir .runtime/full-voice-models/asr --output reports/continued/part-${{ matrix.shard }} --shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shardCount }} --threads 4 --directions docs/production/full-media/retake-directions.json --attempt-offset $((${{ needs.plan.outputs.attemptOffset }}+3*(${{ github.run_attempt }}-1)))
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: continued-voice-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt }}
@@ -98,11 +98,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: continued-voice-*-${{ github.sha }}-${{ github.run_attempt }}
           path: reports/continued-parts
@@ -114,7 +114,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg libseccomp2
           python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install faster-whisper==1.2.1 opencc-python-reimplemented==0.1.7 pypinyin==0.53.0 funasr==1.4.16
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: .runtime/review-asr-large-v3
           key: review-asr-large-v3-edaa852ec7e1-v1
@@ -142,7 +142,7 @@ jobs:
         run: |
           python tools/production/seed_verified_voice.py --plan docs/production/full-media/dialogue-plan.json --source assets_source/voice/continued-20261020 --output reports/final-checked/part-0 --shard-index 0 --shard-count 1
           python tools/production/render_full_voice.py merge --plan docs/production/full-media/dialogue-plan.json --parts reports/final-checked --output reports/full-voice-complete
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: full-dialogue-complete-${{ github.sha }}-${{ github.run_attempt }}
           path: reports/full-voice-complete/

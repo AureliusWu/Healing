@@ -15,15 +15,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Verify production contracts
         run: python -m unittest discover -s tools/production -p 'test_*.py'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
           run-id: 39386271240
@@ -31,7 +31,7 @@ jobs:
           path: reports/recovered-parts
       - name: Recover unchanged recordings with exact original evidence
         run: python tools/production/recover_voice.py --plan docs/production/full-media/dialogue-plan.json --parts reports/recovered-parts --output assets_source/voice/full-20261020 --report docs/production/full-media/recovery-report.json --run-id 39386271240
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: recovered-full-dialogue-${{ github.sha }}
           path: |
