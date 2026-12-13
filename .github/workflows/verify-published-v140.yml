@@ -10,6 +10,9 @@ jobs:
   public:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      HEALING_PUBLIC_URL: https://aureliuswu.github.io/Healing/
+      EXPECTED_VERSION: '1.4.0'
     steps:
       - uses: actions/checkout@v5
         with:
@@ -45,22 +48,62 @@ jobs:
         # The image already supplies Chromium runtime libraries; bundled game
         # fonts are checked by the original smoke. Avoid an OS font upgrade.
         run: npx playwright install chromium
-      - name: Run every original public desktop, portrait and landscape assertion
-        env:
-          GAME_URL: https://aureliuswu.github.io/Healing/
-          EXPECTED_VERSION: 1.4.0
+      - name: Read the deployed version before selecting the verification target
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFile } from 'node:fs/promises';
+          import { chromium, expect } from '@playwright/test';
+
+          const liveUrl = new URL(process.env.HEALING_PUBLIC_URL);
+          liveUrl.searchParams.set('verify', process.env.GITHUB_SHA);
+          const browser = await chromium.launch();
+          try {
+            const context = await browser.newContext({ serviceWorkers: 'block' });
+            const page = await context.newPage();
+            const response = await page.goto(liveUrl.href, { waitUntil: 'domcontentloaded', timeout: 45000 });
+            expect(response?.status()).toBe(200);
+            expect(new URL(page.url()).origin + new URL(page.url()).pathname).toBe(process.env.HEALING_PUBLIC_URL);
+            await expect(page.getByRole('heading', { level: 1 })).toContainText('湿性愈合', { timeout: 20000 });
+            const label = page.locator('.title-footer span').filter({ hasText: /^v\d+\.\d+\.\d+$/ });
+            const version = (await label.innerText({ timeout: 20000 })).trim().slice(1);
+            const expected = process.env.EXPECTED_VERSION.split('.').map(Number);
+            const difference = version.split('.').map((part, index) => Number(part) - expected[index]).find(Boolean) ?? 0;
+            if (difference < 0) throw new Error('Live version predates the archived game');
+            const target = difference === 0 ? 'public-pages' : 'verified-archive';
+            console.log('HISTORICAL_PWA_TARGET', JSON.stringify({ observedLiveVersion: version, target }));
+            await appendFile(process.env.GITHUB_ENV, `HEALING_OBSERVED_LIVE_VERSION=${version}\nHEALING_HISTORICAL_TARGET=${target}\n`);
+          } finally {
+            await browser.close();
+          }
+          JS
+      - name: Run every original desktop, portrait and landscape assertion
         shell: bash
         run: |
           mkdir -p test-results/live
+          export GAME_URL="$HEALING_PUBLIC_URL"
+          if [[ "$HEALING_HISTORICAL_TARGET" == 'verified-archive' ]]; then
+            # Keep the original base path and serve only the SHA-verified package.
+            mkdir -p release-readback/site
+            ln -s "$PWD/dist" release-readback/site/Healing
+            python -m http.server 4173 --bind 127.0.0.1 --directory release-readback/site > test-results/live/archive-server.log 2>&1 &
+            archive_server_pid=$!
+            trap 'kill "$archive_server_pid" 2>/dev/null || true' EXIT
+            export GAME_URL='http://127.0.0.1:4173/Healing/'
+            curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 "${GAME_URL}index.html" >/dev/null
+          elif [[ "$HEALING_HISTORICAL_TARGET" != 'public-pages' ]]; then
+            exit 1
+          fi
           node scripts/live-smoke.mjs 2>&1 | tee test-results/live/smoke.log
           python - <<'PY'
           from pathlib import Path
-          import hashlib,json
+          import hashlib,json,os
           prefix='LIVE_SMOKE_OK '
           rows=[json.loads(line.split(prefix,1)[1]) for line in Path('test-results/live/smoke.log').read_text().splitlines() if prefix in line]
           assert len(rows)==3 and {row['screen'] for row in rows}=={'desktop','mobile','landscape'}
           assert all(row['version']=='1.4.0' and row['offline'] and row['legacyContinuation'] and row['completeCg'] and row['finalEnding'] and row['pageErrors']==0 for row in rows)
           result={'schema':1,'status':'passed','runtimeCommit':'62f84f73856504f7432e35d970cd35cd8bc5cc21','packageSha256':'95d1940a7e4bacdd40934a241093ba0efe348c742e658f824204c84b4a37e5d7','originalScriptSha256':hashlib.sha256(Path('scripts/live-smoke.mjs').read_bytes()).hexdigest(),'results':rows,'readOnly':True,'publishedAssetsModified':False}
+          assert all(row['url']==os.environ['GAME_URL'] for row in rows)
+          result.update(target=os.environ['HEALING_HISTORICAL_TARGET'], observedLiveVersion=os.environ['HEALING_OBSERVED_LIVE_VERSION'])
           Path('test-results/live/result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
           PY
       - uses: actions/upload-artifact@v6
