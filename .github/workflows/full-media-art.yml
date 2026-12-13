@@ -2,10 +2,10 @@ name: Prepare complete-cast source artwork
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/full-media-art.yml', 'docs/production/full-media/art-batch.json']
+    paths: ['docs/production/full-media/art-batch.json']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: full-media-art-${{ github.ref }}
   cancel-in-progress: false
@@ -13,11 +13,13 @@ jobs:
   prepare:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - name: Install author-only image encoder
@@ -25,7 +27,8 @@ jobs:
       - name: Decode and verify every generated source
         run: python tools/production/prepare_full_art.py
       - name: Preserve prepared images and exact measured frames
-        uses: actions/upload-artifact@v4
+        id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: prepared-full-art-${{ github.sha }}
           path: |
@@ -33,6 +36,19 @@ jobs:
             docs/production/full-media/prepared-art.json
           retention-days: 30
           if-no-files-found: error
+  save:
+    needs: prepare
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Retrieve the prepared assets from this run
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact-id }}
       - name: Save the checked authoring assets without publishing a game
         run: |
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
