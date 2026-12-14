@@ -174,8 +174,12 @@ export function App() {
   }, [liveGame, liveFinished, screen]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (panel || confirm || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test((event.target as HTMLElement).tagName)) return;
-      if (screen === 'game' && event.key.toLowerCase() === 'h') {
+      if (screen !== 'game' || panel || confirm || event.defaultPrevented || event.isComposing
+        || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select'))) return;
+      const key = event.key.toLowerCase();
+      if (key === 'h') {
         event.preventDefault();
         if (event.repeat) return;
         if (uiHidden) setUiHidden(false); else hideInterface();
@@ -185,16 +189,20 @@ export function App() {
         if (['Escape', ' ', 'Enter', 'ArrowRight'].includes(event.key)) { event.preventDefault(); setUiHidden(false); }
         return;
       }
-      if ((event.target as HTMLElement).tagName === 'BUTTON') return;
-      if (event.key === 'Escape' && screen === 'game') { setPanel('saves'); return; }
-      if (event.key === ' ' || event.key === 'Enter' || event.key === 'ArrowRight') { event.preventDefault(); void music.unlock(); voice.unlock(); step(); }
-      if (event.key.toLowerCase() === 'a' && screen === 'game') { setAuto(value => !value); setFast(false); }
-      if (event.key.toLowerCase() === 'l' && screen === 'game') setPanel('history');
-      if (event.key.toLowerCase() === 's' && screen === 'game') setPanel('saves');
+      // A click or closing a dialog leaves focus on a button. Only its activation
+      // keys belong to the button; the other reading shortcuts still apply.
+      if ((key === ' ' || key === 'enter') && target instanceof Element && target.closest('button,a[href]')) return;
+      if (key === ' ' || key === 'enter' || key === 'arrowright') {
+        event.preventDefault(); void music.unlock(); voice.unlock(); step();
+      } else if (!event.repeat) {
+        if (key === 'escape' || key === 's') setPanel('saves');
+        if (key === 'l') setPanel('history');
+        if (key === 'a' && !choicesVisible && !finished) { setAuto(value => !value); setFast(false); }
+      }
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [panel, confirm, screen, step, uiHidden, hideInterface]);
+  }, [panel, confirm, screen, step, uiHidden, hideInterface, choicesVisible, finished]);
 
   function begin() {
     const run = () => { setLiveGame(newGame()); setReread(null); setReadingSession(value => value + 1); setScreen('game'); setPanel(null); setUiHidden(false); setAuto(false); setFast(false); void music.unlock(); };
