@@ -1030,19 +1030,19 @@
           "role": "recipe",
           "path": "scripts/build-pwa.mjs",
           "encoding": "text-lf",
-          "sha256": "469a83ceef6e7eca5689f437ec6553a2676c678964757f6538a75baa84a79fba"
+          "sha256": "53f5811cba887204fac3cd51a9126f1114b880b53fd3a5ebecbc125a5296d0fe"
         },
         {
           "role": "recipe",
           "path": "scripts/pwa-build.mjs",
           "encoding": "text-lf",
-          "sha256": "18c0bcd19ad0cf158983d14fe48254cb73f89492f35789a828186b853901f59c"
+          "sha256": "d62adba757a7d21e525446d9a02c7f065c2bbdd42299df72c744567691abfffb"
         },
         {
           "role": "recipe",
           "path": "scripts/pwa-build.d.mts",
           "encoding": "text-lf",
-          "sha256": "be206b0b9934aede25b490a7fa270e1e92440df04979e134f58e53df0dbb8594"
+          "sha256": "ff980b0e90e9ae2a72b9c67f2475df2251c3a8220c1739955baf256a1af5bec2"
         }
       ]
     },

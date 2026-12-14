@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fingerprintFiles, renderWorker } from './pwa-build.mjs';
 
@@ -13,7 +13,7 @@ async function files(directory) {
   return result;
 }
 const entries = (await files('dist')).sort();
-const artifacts = await Promise.all(entries.map(async entry => ({ name: path.relative('dist', entry).split(path.sep).join('/'), bytes: await readFile(entry) })));
+const artifacts = entries.map(entry => ({ name: path.relative('dist', entry).split(path.sep).join('/'), path: entry }));
 const version = fingerprintFiles(artifacts);
 const urls = artifacts.filter(file => !file.name.endsWith('.ico')).map(file => './' + file.name.split('/').map(encodeURIComponent).join('/'));
 const worker = renderWorker({ namespace: 'moist-healing', version, urls });

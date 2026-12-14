@@ -16,8 +16,8 @@ jobs:
     # Dependency download time is separate from the unchanged browser assertions.
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -32,12 +32,12 @@ jobs:
         run: npm run test:materials
       - name: Export verified reusable materials
         run: node scripts/vn-materials.mjs export .reuse-kit/v1.2.0
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Healing-Reusable-Materials
           path: .reuse-kit/v1.2.0/
           include-hidden-files: true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Verify every full-dialogue byte and runtime image
@@ -48,15 +48,15 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: MoistHealing-PWA
           path: dist/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: MoistHealing-Previews
           path: test-results/previews/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: Playwright-report
@@ -66,8 +66,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -83,12 +83,12 @@ jobs:
         run: npm run test:desktop:installed
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Healing-Windows-Runtime-Evidence
           path: test-results/desktop/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: MoistHealing-Windows-x64
           path: release/*.exe
@@ -102,18 +102,18 @@ jobs:
       actions: read
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Check version has indexed release notes
         id: version
         run: node scripts/check-release-notes.mjs
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: MoistHealing-Windows-x64
           path: release-assets
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: MoistHealing-PWA
           path: pwa
