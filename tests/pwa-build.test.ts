@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { runInNewContext } from 'node:vm';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fingerprintFiles, renderWorker } from '../scripts/pwa-build.mjs';
 
 const scope = 'https://example.test/Healing/';
@@ -20,6 +23,30 @@ function workerHarness(options: { keys?: string[]; addAll?: (requests: Request[]
 }
 
 describe('PWA output identity and scoped lifecycle', () => {
+  it('keeps the same fingerprint for empty files, full chunks and partial tails', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pwa-fingerprint-'));
+    try {
+      const fixtures = [
+        { name: 'z', bytes: Buffer.alloc(65536, 0x33) },
+        { name: '角色/静帧.bin', bytes: Buffer.alloc(131079, 0xa5) },
+        { name: 'empty', bytes: Buffer.alloc(0) },
+      ];
+      const files = fixtures.map(({ name, bytes }, index) => {
+        const path = join(dir, String(index));
+        writeFileSync(path, bytes);
+        return { name, path };
+      });
+      const expected = fingerprintFiles(fixtures);
+      expect(fingerprintFiles([...files].reverse())).toBe(expected);
+      fixtures[1].bytes[131078] ^= 1;
+      writeFileSync(files[1].path, fixtures[1].bytes);
+      expect(fingerprintFiles(files)).not.toBe(expected);
+      expect(fingerprintFiles(files)).toBe(fingerprintFiles(fixtures));
+      expect(() => fingerprintFiles([{ name: 'missing', path: join(dir, 'missing') }])).toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
   it('invalidates renamed assets even when their contents are unchanged', () => {
     const bytes = Buffer.from('same');
     expect(fingerprintFiles([{ name: 'a.webp', bytes }])).not.toBe(fingerprintFiles([{ name: 'b.webp', bytes }]));
