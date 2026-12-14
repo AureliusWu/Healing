@@ -1,3 +1,9 @@
+## 2026-12-14 · 在有限文件句柄下生成 PWA 指纹
+
+基线 1e6f6c52d1a41e88fe0d843d2b4fff7e6f825677 的打包脚本一次性读取全部资源。两个 Linux 子进程各自限制 128 个文件描述符后，原版触发 EMFILE；现在按原来的规范化路径顺序逐文件处理，复用 64 KiB 缓冲区，保留路径、长度和原字节参与哈希的规则。构建工具位于 scripts/build-pwa.mjs、scripts/pwa-build.mjs；对应脚本摘要见 REUSABLE-ASSETS.json。
+
+同一批 478 个离线条目在 Node 24 运行三次，脚本进程的峰值 RSS 中位数约 84.3 → 44.8 MiB，耗时中位数 134 → 43 ms；这只衡量指纹生成步骤。原版与新版 sw.js 的 SHA-256 均为 7dbaefb65c40d147adb16da68ee8ef4be479565602c2b297e9b016e0860e21bc。回归覆盖跨块尾字节、整块、空文件、源文件缺失和 Unicode 路径。npm run check 通过：89 个 Vitest、16 个发版模拟、10 个共用工具测试通过；Chromium 桌面和手机视口共 119 项通过、3 项按设备跳过。 本轮未发布版本或验收 Windows 安装包。
+
 ## 2026-12-13 · 历史 v1.4.0 PWA 回归
 
 GitHub Pages 更新到新版后，历史检查仍将线上入口与 v1.4.0 安装包逐字节比对，造成 [验证失败](https://github.com/AureliusWu/Healing/actions/runs/49052182566)。当线上显示 v1.4.0 时继续核对 Pages 实际字节；当线上显示更新版本时，从回环地址运行同一份已校验摘要的旧版 ZIP，并使用原提交的三屏、存档与离线断言。结果附上观察到的线上版本和被测目标。当前版本的线上验收仍由 Publish PWA 工作流执行。

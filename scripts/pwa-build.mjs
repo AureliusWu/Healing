@@ -1,11 +1,33 @@
 import { createHash } from 'node:crypto';
+import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 
 export function fingerprintFiles(files) {
   const hash = createHash('sha256');
+  let buffer;
   for (const file of [...files].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
-    // Frame both path and length, so renames and byte-boundary changes invalidate.
-    hash.update(JSON.stringify([file.name, file.bytes.byteLength]) + '\n');
-    hash.update(file.bytes);
+    // Keep the same path + length framing for fixtures and on-disk builds.
+    if ('bytes' in file) {
+      hash.update(JSON.stringify([file.name, file.bytes.byteLength]) + '\n');
+      hash.update(file.bytes);
+      continue;
+    }
+    // This is a one-shot build CLI. A single buffer bounds the read working set.
+    buffer ??= Buffer.alloc(64 * 1024);
+    const fd = openSync(file.path, 'r');
+    try {
+      const { size } = fstatSync(fd);
+      hash.update(JSON.stringify([file.name, size]) + '\n');
+      let total = 0;
+      for (;;) {
+        const count = readSync(fd, buffer, 0, buffer.length, null);
+        if (!count) break;
+        hash.update(buffer.subarray(0, count));
+        total += count;
+      }
+      if (total !== size) throw new Error('Asset size changed while hashing: ' + file.name);
+    } finally {
+      closeSync(fd);
+    }
   }
   return hash.digest('hex').slice(0, 14);
 }
